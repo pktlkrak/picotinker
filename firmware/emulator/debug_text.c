@@ -1,5 +1,5 @@
 #include "debug_text.h"
-#include "utils.h"
+#include <string.h>
 #include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_rect.h>
 #include <SDL3/SDL_render.h>

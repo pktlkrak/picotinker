@@ -3,6 +3,7 @@
 #include "debug_text.h"
 #include "hil.h"
 #include "render_texture.h"
+#include "sim_pots.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_keycode.h>
@@ -31,6 +32,7 @@ void window_init() {
     }
 
     render_texture_init(renderer);
+    sim_pots_init(renderer);
 
     SDL_SetRenderVSync(renderer, 1);
     SDL_ShowWindow(window);
@@ -48,6 +50,7 @@ void window_render() {
     SDL_RenderClear(renderer);
 
     render_texture_blit(renderer, window_size_x, window_size_y);
+    sim_pots_render(renderer, window_size_x, window_size_y);
     window_debug_text_render(renderer);
 
     if (!SDL_RenderPresent(renderer)) {
@@ -85,6 +88,7 @@ window_map_sdl_key_to_hil(const SDL_KeyboardEvent *key_event) {
 }
 
 static void window_handle_events(const SDL_Event *event) {
+    sim_pots_handle_event(event);
     switch (event->type) {
     case SDL_EVENT_QUIT:
         SDL_DestroyRenderer(renderer);
@@ -105,6 +109,7 @@ void window_poll_events() {
     while (SDL_PollEvent(&event)) {
         window_handle_events(&event);
     }
+    sim_pots_update();
 }
 
 hil_button_state_t window_get_current_button_state() {

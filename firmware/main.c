@@ -1,4 +1,5 @@
 #include "apps/tetris.h"
+#include "apps/pots_demo.h"
 #include "hil.h"
 #include <string.h>
 
@@ -24,6 +25,16 @@ int main() {
     hil_debug_init();
     hil_debug_printf(
         "Hello, the answer to life, universe and everything is %d\n", 42);
+
+
+#ifdef PICO_TINKER_POTS_DEMO
+    pots_demo_init();
+    while (1) {
+        pots_demo_step();
+        pots_demo_draw();
+        hil_display();
+    }
+#endif
 
     tetris_init();
     while (1) {

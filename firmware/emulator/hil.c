@@ -1,6 +1,7 @@
 #include "hil.h"
 
 #include "render_texture.h"
+#include "sim_pots.h"
 #include "window.h"
 #include <SDL3/SDL_timer.h>
 #include <stdarg.h>
@@ -27,6 +28,16 @@ void hil_display() {
 
 hil_button_state_t hil_get_button_state() {
     return window_get_current_button_state();
+}
+
+potentiometer_state_t hil_get_pot1_state() {
+    return sim_pots_get(SIM_POT_1);
+}
+potentiometer_state_t hil_get_pot2_state() {
+    return sim_pots_get(SIM_POT_2);
+}
+potentiometer_state_t hil_get_pot3_state() {
+    return sim_pots_get(SIM_POT_3);
 }
 
 void hil_wait() {}
