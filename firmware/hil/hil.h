@@ -28,6 +28,11 @@ void hil_display();
 // ************************ INPUTS ************************
 
 hil_button_state_t hil_get_button_state();
+//   pot1 - potentiometer RV1
+//   pot2 - potentiometer RV2
+//   pot3 - slider
+#define HIL_POT_MAX 255
+
 potentiometer_state_t hil_get_pot1_state();
 potentiometer_state_t hil_get_pot2_state();
 potentiometer_state_t hil_get_pot3_state();

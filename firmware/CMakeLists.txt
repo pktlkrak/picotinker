@@ -48,7 +48,16 @@ add_executable(pico_tinker
         graphics/graphics.c
         lib/Adafruit-GFX/Adafruit_GFX.c
         apps/tetris.c
+        apps/pots_demo.c
         )
+
+option(PICO_TINKER_POTS_DEMO
+        "Run the potentiometer/slider demo app instead of tetris"
+        OFF)
+
+if (PICO_TINKER_POTS_DEMO)
+        target_compile_definitions(pico_tinker PRIVATE PICO_TINKER_POTS_DEMO)
+endif()
 
 add_subdirectory(hil)
 
