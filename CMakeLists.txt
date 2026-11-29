@@ -45,12 +45,15 @@ else()
 endif()
 
 add_executable(pico_tinker
-        main.c
-        graphics/graphics.c
-        lib/Adafruit-GFX/Adafruit_GFX.c
+        firmware/main.c
+        firmware/graphics/graphics.c
+        firmware/lib/Adafruit-GFX/Adafruit_GFX.c
         )
 
-add_subdirectory(hil)
+add_subdirectory(firmware/hil)
+
+add_subdirectory(apps/simple-dummy-app)
+add_subdirectory(apps/testapp)
 
 target_link_libraries(pico_tinker
         pico_tinker_hil
@@ -64,7 +67,15 @@ endif()
 
 if (NOT PICO_TINKER_EMULATOR_BUILD)
 
-add_subdirectory(hardware)
+add_custom_target(
+        picotinklink_rust
+        COMMAND cargo build --release
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/picotinklink
+)
+
+add_dependencies(pico_tinker picotinklink_rust)
+
+add_subdirectory(firmware/hardware)
 
 target_link_libraries(pico_tinker
         pico_tinker_hardware
@@ -75,9 +86,16 @@ pico_enable_stdio_uart(pico_tinker 0)
 
 pico_add_extra_outputs(pico_tinker)
 
+add_custom_command(TARGET pico_tinker POST_BUILD
+        COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/picotinklink/target/release/picotinklink pico_tinker.elf
+        apps/simple-dummy-app/simple-dummy-app.elf
+        apps/testapp/testapp.elf
+        -o pico_tinker.uf2
+)
+
 else()
 
-add_subdirectory(emulator)
+add_subdirectory(firmware/emulator)
 
 target_link_libraries(pico_tinker
         pico_tinker_emulator
