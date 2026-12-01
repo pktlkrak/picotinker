@@ -49,6 +49,7 @@ add_executable(pico_tinker
         lib/Adafruit-GFX/Adafruit_GFX.c
         apps/tetris.c
         apps/pots_demo.c
+        apps/etch_sketch.c
         )
 
 option(PICO_TINKER_POTS_DEMO
