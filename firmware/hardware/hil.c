@@ -25,7 +25,9 @@ hil_button_state_t hil_get_button_state() { return 0; }
 void hil_wait() {}
 
 void hil_sleep(int millis) { sleep_ms(millis); }
-uint64_t hil_get_time() { return 0; }
+uint64_t hil_get_time_us() { return time_us_64(); }
+uint64_t hil_get_time_ms() { return hil_get_time_us() / 1000; }
+void hil_tight_loop() { }
 
 void hil_debug_init() { stdio_init_all(); }
 
