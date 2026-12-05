@@ -28,6 +28,17 @@ const ALLOWED_UNDEF_SYMBOLS: [&'static str; 4] = [
     "__deregister_frame_info"
 ];
 
+fn remap_symbol_name(x: &str) -> &str {
+    match x {
+        "__wrap_malloc" => "malloc",
+        "__wrap__malloc_r" => "_malloc_r",
+        "__wrap_free" => "free",
+        "__wrap__free_r" => "_free_r",
+
+        any => any
+    }
+}
+
 #[derive(Debug)]
 #[repr(C)]
 pub struct CAppDefinition {
@@ -70,7 +81,8 @@ impl ApplicationDescription {
 
     pub fn apply_ref_map(&mut self, system_ref_map: &HashMap<String, usize>) {
         for (offset, value) in &self.dynamic_ref_map {
-            if let Some(sys_val) = system_ref_map.get(value) {
+            let sym_name = remap_symbol_name(value);
+            if let Some(sys_val) = system_ref_map.get(sym_name) {
                 if *offset > START_OF_DYNAMIC_RAM {
                     set_u32(
                         &mut self.ram_image,
@@ -80,9 +92,9 @@ impl ApplicationDescription {
                 } else {
                     set_u32(&mut self.rom_image, *offset, *sys_val as u32);
                 }
-            } else if !ALLOWED_UNDEF_SYMBOLS.iter().any(|e| e == value) {
+            } else if !ALLOWED_UNDEF_SYMBOLS.iter().any(|e| *e == sym_name) {
                 println!(
-                    "Warning: Symbol {value} requested by app {} hasn't been found!",
+                    "Warning: Symbol {sym_name} requested by app {} hasn't been found!",
                     self.name
                 );
             }
@@ -137,7 +149,6 @@ impl ApplicationDescription {
             .dynamic_symbol_table()?
             .ok_or(anyhow!("Symbol table required!"))?;
 
-        let mut entry_point = 0xFFFFFFFFu32;
         // Find bindings to the OS
         for entry in rel_dyn_contents {
             let dynamic_symbol = symtab_for_rel_dyn.0.get(entry.r_sym as usize).unwrap();
@@ -154,22 +165,15 @@ impl ApplicationDescription {
             } else if entry.r_type == R_ARM_RELATIVE {
                 own_relocs_map.insert(entry.r_offset as usize, usize::MAX);
             }
-
-            if dynamic_symbol_name == "main" {
-                // in APPLICATION there's actually a reloc probably :(
-                // i don't like this solution
-                entry_point = dynamic_symbol.st_value as u32;
-            }
         }
 
-        if entry_point == 0xFFFFFFFFu32 {
-            bail!("No main() defined in '{elf_file_path}'!");
-        }
+        let master_symtab = file.symbol_table()?.ok_or(anyhow!("The executable should have a symtab"))?;
 
         // And the application definition:
-        for entry in symtab_for_rel_dyn.0 {
-            if symtab_for_rel_dyn.1.get(entry.st_name as usize).unwrap() == "APPLICATION" {
-                metadata_offset = entry.st_value as usize;
+        for entry in master_symtab.0 {
+            match master_symtab.1.get(entry.st_name as usize).unwrap() {
+                "APPLICATION" => metadata_offset = entry.st_value as usize,
+                _ => {}
             }
         }
 
@@ -233,8 +237,6 @@ impl ApplicationDescription {
             userdata_size: read_u32_metadata!(),
             next: read_u32_metadata!(),
         };
-
-        c_app_definition.entry_point = entry_point;
 
         c_app_definition.ram_size_def = ram_image.unwrap().len() as u32;
         c_app_definition.ram_size_full = ram_size as u32;

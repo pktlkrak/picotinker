@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+// #include "hardware/gpio.h"
+
 PICOTINKER_APP("Test Application!");
 
 void super_advanced_fps_meter_draw() {
@@ -24,6 +26,9 @@ void super_advanced_fps_meter_draw() {
 int my_test_global = 10;
 
 int main() {
+    // gpio_init(10);
+    // gpio_set_dir(10, GPIO_OUT);
+    // gpio_put(10, 1);
     hil_init();
     hil_debug_init();
     hil_sleep(1000);

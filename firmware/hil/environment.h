@@ -40,7 +40,8 @@ struct _mock {};
 #endif // else/PICOTINKER_USERDATA_STRUCT
 
 #define PICOTINKER_APP(name)                                                   \
-    const struct AppDefinition APPLICATION = {                                 \
+    const struct AppDefinition                                                 \
+    __attribute__((section(".system_ref"))) APPLICATION = {                    \
         name,                                                                  \
         PICOTINKER_APP_ICON,                                                   \
         &main,                                                                 \
