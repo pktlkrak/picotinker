@@ -39,15 +39,20 @@ endif()
         pico_sdk_init()
 
         # Todo: Clean this up!
-        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -T ../../app_link.ld")
-        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mno-pic-data-is-text-relative -mno-single-pic-base")
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -T ../../app_link.ld -Wl,--dynamic-list ../../system-functions -Wl,--wrap=malloc -Wl,--wrap=free -Wl,--wrap=_malloc_r -Wl,--wrap=_free_r")
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mno-pic-data-is-text-relative -mno-single-pic-base -Wl,--unresolved-symbols=ignore-in-object-files -Wl,--dynamic-linker") # -Wl,-r
 
 endif()
 project(test_application C)
 
 # Welcome in C hell :)
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -shared -fPIC")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} --static-pie -fPIC -fpie -pie")
+
 add_executable(test_application
         main.c
         )
+
+
+
+# target_link_libraries(test_application PRIVATE hardware_gpio)
 
