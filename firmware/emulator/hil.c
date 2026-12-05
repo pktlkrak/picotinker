@@ -6,6 +6,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <sched.h>
 
 void hil_init() { window_init(); }
 
@@ -31,4 +32,7 @@ void hil_wait() {}
 
 void hil_sleep(int millis) {}
 
-uint64_t hil_get_time() { return SDL_GetTicks(); }
+uint64_t hil_get_time_ms() { return SDL_GetTicks(); }
+uint64_t hil_get_time_us() { return SDL_GetTicks() * 1000; }
+
+void hil_tight_loop() { sched_yield(); }
