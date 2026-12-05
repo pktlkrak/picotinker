@@ -98,7 +98,6 @@ fn main() {
         app_description.apply_ref_map(&sys_info.system_exports_map);
 
         println!("Info: Linked app '{}'", app_description.name);
-        println!("{:#?}", app_description.c_app_definition);
         linked_applications.push(LinkedApplicationDescription {
             base_rom_address,
             base_ram_address,
