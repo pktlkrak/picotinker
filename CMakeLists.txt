@@ -45,13 +45,13 @@ endif()
 
 if (NOT PICO_TINKER_EMULATOR_BUILD)
 
-        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -T ../app_link.ld")
-        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mno-pic-data-is-text-relative -mno-single-pic-base")
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -T ../app_link.ld -Wl,--dynamic-list ../system-functions -Wl,--wrap=malloc -Wl,--wrap=free -Wl,--wrap=_malloc_r -Wl,--wrap=_free_r")
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mno-pic-data-is-text-relative -mno-single-pic-base -Wl,--unresolved-symbols=ignore-in-object-files -Wl,--dynamic-linker") # -Wl,-r
 
 endif()
 
 # Welcome in C hell :)
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -shared -fPIC")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} --static-pie -fPIC -fpie -pie")
 
 
 add_executable(bad_apple

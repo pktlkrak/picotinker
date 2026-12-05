@@ -1,0 +1,38 @@
+{
+    __wrap_malloc;
+    __wrap_free;
+    __wrap__malloc_r;
+    __wrap__free_r;
+
+    _exit;
+    _close;
+    _lseek;
+    _read;
+    _write;
+    _sbrk;
+    _malloc_r;
+    _free_r;
+
+    hil_init;
+    hil_get_display_buffer;
+    hil_display;
+    hil_get_button_state;
+    hil_get_pot1_state;
+    hil_get_pot2_state;
+    hil_get_pot3_state;
+    hil_wait;
+    hil_sleep;
+    hil_get_time_ms;
+    hil_get_time_us;
+    hil_tight_loop;
+    hil_debug_init;
+    hil_debug_printf;
+
+    env_get_installed_apps;
+    env_get_app_to_init_to;
+    env_commit_userdata;
+    env_load_userdata;
+    env_load_application;
+    env_reset;
+
+};
