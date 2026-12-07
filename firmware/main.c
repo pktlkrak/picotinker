@@ -1,4 +1,4 @@
-#include "apps/tetris.h"
+#include "apps/midi_controller/midi_controller.h"
 #include "hil.h"
 #include <string.h>
 
@@ -25,11 +25,11 @@ int main() {
     hil_debug_printf(
         "Hello, the answer to life, universe and everything is %d\n", 42);
 
-    tetris_init();
+    midi_controller_init();
     while (1) {
         btns = hil_get_button_state();
-        tetris_step(&btns);
-        tetris_draw();
-        hil_display();
+        midi_controller_step(&btns);
+        //midi_controller_draw();
+        //hil_display();
     }
 }

@@ -70,6 +70,19 @@ target_link_libraries(pico_tinker
         pico_tinker_hardware
         )
 
+# MIDI controller app (USB MIDI via TinyUSB, hardware only)
+target_sources(pico_tinker PRIVATE
+        apps/midi_controller/midi_controller.c
+        apps/midi_controller/usb_descriptors.c
+        )
+# so TinyUSB finds the app's tusb_config.h
+target_include_directories(pico_tinker PRIVATE
+        ${CMAKE_CURRENT_LIST_DIR}/apps/midi_controller
+        )
+target_link_libraries(pico_tinker
+        tinyusb_device
+        )
+
 pico_add_extra_outputs(pico_tinker)
 
 else()
