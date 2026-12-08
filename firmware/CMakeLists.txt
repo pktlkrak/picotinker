@@ -74,6 +74,7 @@ target_link_libraries(pico_tinker
 target_sources(pico_tinker PRIVATE
         apps/midi_controller/midi_controller.c
         apps/midi_controller/usb_descriptors.c
+        apps/midi_controller/midi_usb.c
         )
 # so TinyUSB finds the app's tusb_config.h
 target_include_directories(pico_tinker PRIVATE
