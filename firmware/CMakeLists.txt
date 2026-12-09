@@ -70,6 +70,18 @@ target_link_libraries(pico_tinker
         pico_tinker_hardware
         )
 
+target_sources(pico_tinker PRIVATE
+        apps/media_controller/media_controller.c
+        apps/media_controller/hid_usb.c
+        apps/media_controller/usb_descriptors.c
+        )
+target_include_directories(pico_tinker PRIVATE
+        ${CMAKE_CURRENT_LIST_DIR}/apps/media_controller
+        )
+target_link_libraries(pico_tinker
+        tinyusb_device
+        )
+
 pico_add_extra_outputs(pico_tinker)
 
 else()
