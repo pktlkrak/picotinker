@@ -7,3 +7,4 @@
 #define PIN_DISPLAY_MOSI 11
 #define PIN_DISPLAY_RST 12
 #define PIN_DISPLAY_DC 13
+#define PIN_IR 17
