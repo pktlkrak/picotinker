@@ -1,22 +1,22 @@
 cmake_minimum_required(VERSION 4.3)
 
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(PICO_NO_GC_SECTIONS ON)
+if (NOT PICO_TINKER_AUTO_LINK)
+        set(CMAKE_C_STANDARD 11)
+        set(CMAKE_CXX_STANDARD 17)
+        set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+        set(PICO_NO_GC_SECTIONS ON)
 
-if (CMAKE_COMMAND MATCHES ".*pico-sdk.*")
-        set(PICO_TINKER_EMULATOR_BUILD_DEFAULT OFF)
-else()
-        set(PICO_TINKER_EMULATOR_BUILD_DEFAULT ON)
-endif()
+        if (CMAKE_COMMAND MATCHES ".*pico-sdk.*")
+                set(PICO_TINKER_EMULATOR_BUILD_DEFAULT OFF)
+        else()
+                set(PICO_TINKER_EMULATOR_BUILD_DEFAULT ON)
+        endif()
 
-option(PICO_TINKER_EMULATOR_BUILD
-        "Build emulator instead of hardware build"
-        ${PICO_TINKER_EMULATOR_BUILD_DEFAULT})
+        option(PICO_TINKER_EMULATOR_BUILD
+                "Build emulator instead of hardware build"
+                ${PICO_TINKER_EMULATOR_BUILD_DEFAULT})
 
-if (NOT PICO_TINKER_EMULATOR_BUILD)
-
+        if (NOT PICO_TINKER_EMULATOR_BUILD)
 # == DO NOT EDIT THE FOLLOWING LINES for the Raspberry Pi Pico VS Code Extension to work ==
 if(WIN32)
     set(USERHOME $ENV{USERPROFILE})
@@ -31,17 +31,17 @@ if (EXISTS ${picoVscode})
     include(${picoVscode})
 endif()
 # ====================================================================================
+                set(PICO_BOARD pico2 CACHE STRING "Board type")
 
-        set(PICO_BOARD pico2 CACHE STRING "Board type")
+                include(pico_sdk_import.cmake)
 
-        include(pico_sdk_import.cmake)
+                # Must be in this file for the project to be recognized by the VS Code Extension
+                pico_sdk_init()
 
-        # Must be in this file for the project to be recognized by the VS Code Extension
-        pico_sdk_init()
-
-        project(pico_tinker C CXX ASM)
-else()
-        project(pico_tinker C)
+                project(pico_tinker C CXX ASM)
+        else()
+                project(pico_tinker C)
+        endif()
 endif()
 
 add_executable(pico_tinker
@@ -64,18 +64,16 @@ if (NOT MSVC)
 endif()
 
 if (NOT PICO_TINKER_EMULATOR_BUILD)
+        add_subdirectory(hardware)
 
-add_subdirectory(hardware)
+        target_link_libraries(pico_tinker
+                pico_tinker_hardware
+                )
 
-target_link_libraries(pico_tinker
-        pico_tinker_hardware
-        )
+        pico_enable_stdio_usb(pico_tinker 1)
+        pico_enable_stdio_uart(pico_tinker 0)
 
-pico_enable_stdio_usb(pico_tinker 1)
-pico_enable_stdio_uart(pico_tinker 0)
-
-pico_add_extra_outputs(pico_tinker)
-
+        pico_add_extra_outputs(pico_tinker)
 else()
 
 add_subdirectory(emulator)
