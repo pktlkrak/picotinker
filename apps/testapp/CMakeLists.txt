@@ -1,21 +1,21 @@
 cmake_minimum_required(VERSION 4.3)
 
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+if (NOT PICO_TINKER_AUTO_LINK)
+        set(CMAKE_C_STANDARD 11)
+        set(CMAKE_CXX_STANDARD 17)
+        set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-if (CMAKE_COMMAND MATCHES ".*pico-sdk.*")
-        set(PICO_TINKER_EMULATOR_BUILD_DEFAULT OFF)
-else()
-        set(PICO_TINKER_EMULATOR_BUILD_DEFAULT ON)
-endif()
+        if (CMAKE_COMMAND MATCHES ".*pico-sdk.*")
+                set(PICO_TINKER_EMULATOR_BUILD_DEFAULT OFF)
+        else()
+                set(PICO_TINKER_EMULATOR_BUILD_DEFAULT ON)
+        endif()
 
-option(PICO_TINKER_EMULATOR_BUILD
-        "Build for emulator instead of hardware build"
-        ${PICO_TINKER_EMULATOR_BUILD_DEFAULT})
+        option(PICO_TINKER_EMULATOR_BUILD
+                "Build for emulator instead of hardware build"
+                ${PICO_TINKER_EMULATOR_BUILD_DEFAULT})
 
-if (NOT PICO_TINKER_EMULATOR_BUILD)
-
+        if (NOT PICO_TINKER_EMULATOR_BUILD)
 # == DO NOT EDIT THE FOLLOWING LINES for the Raspberry Pi Pico VS Code Extension to work ==
 if(WIN32)
     set(USERHOME $ENV{USERPROFILE})
@@ -30,29 +30,26 @@ if (EXISTS ${picoVscode})
     include(${picoVscode})
 endif()
 # ====================================================================================
+                set(PICO_BOARD pico2 CACHE STRING "Board type")
 
-        set(PICO_BOARD pico2 CACHE STRING "Board type")
+                include(pico_sdk_import.cmake)
 
-        include(pico_sdk_import.cmake)
-
-        # Must be in this file for the project to be recognized by the VS Code Extension
-        pico_sdk_init()
-
-        # Todo: Clean this up!
-        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -T ../../app_link.ld -Wl,--dynamic-list ../../system-functions -Wl,--wrap=malloc -Wl,--wrap=free -Wl,--wrap=_malloc_r -Wl,--wrap=_free_r")
-        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mno-pic-data-is-text-relative -mno-single-pic-base -Wl,--unresolved-symbols=ignore-in-object-files -Wl,--dynamic-linker") # -Wl,-r
-
+                # Must be in this file for the project to be recognized by the VS Code Extension
+                pico_sdk_init()
+        endif()
+        project(test_application C)
 endif()
-project(test_application C)
 
-# Welcome in C hell :)
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} --static-pie -fPIC -fpie -pie")
-
-add_executable(test_application
+add_executable(testapp
         main.c
         )
 
+if (NOT PICO_TINKER_EMULATOR_BUILD)
+        target_link_options(testapp PRIVATE -T ${CMAKE_CURRENT_SOURCE_DIR}/../app_link.ld -mno-pic-data-is-text-relative -mno-single-pic-base -static-pie -fpie -pie)
+        # target_link_libraries(testapp PRIVATE hardware_gpio)
+endif()
 
+target_link_options(testapp PRIVATE -shared -fPIC)
 
-# target_link_libraries(test_application PRIVATE hardware_gpio)
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
 

@@ -6,3 +6,5 @@ hardware/*.bak
 hardware/*.lck
 picotinklink/target
 **/build*
+applications/
+pico_tinker
