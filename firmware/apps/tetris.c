@@ -353,7 +353,7 @@ static bool handle_game_over(void) {
 }
 
 void tetris_init(void) {
-    srand(hil_get_time());
+    srand(hil_get_time_ms());
     memset(&state, 0, sizeof(tetris_state_t));
 
     state.move_delay = TETRIS_MOVE_DELAY;
