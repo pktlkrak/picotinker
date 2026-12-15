@@ -27,6 +27,17 @@ else()
         FetchContent_MakeAvailable(SDL)
 endif()
 
+if (WIN32)
+  include(FetchContent)
+  set(BUILD_SHARED_LIBS OFF)
+  FetchContent_Declare(
+        dlfcn-win32
+        GIT_REPOSITORY https://github.com/dlfcn-win32/dlfcn-win32
+        GIT_TAG origin/master
+  )
+  FetchContent_MakeAvailable(dlfcn-win32)
+  set(CMAKE_DL_LIBS dl shlwapi)
+endif ()
 
 add_library(pico_tinker_emulator
         hil.c
@@ -35,8 +46,8 @@ add_library(pico_tinker_emulator
         render_texture.c
         debug_text.c
         )
-
 target_link_libraries(pico_tinker_emulator PUBLIC
         pico_tinker_hil
         SDL3::SDL3
+        ${CMAKE_DL_LIBS}
         )

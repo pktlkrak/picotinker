@@ -53,3 +53,10 @@ target_link_options(testapp PRIVATE -shared -fPIC)
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
 
+if(WIN32)
+        if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../libpico_tinker.dll.a")
+                message(FATAL_ERROR "Emulator delcaration files not found! Make sure you set up your environment correctly, or rebuild the emulator! (libpico_tinker.dll.a)")
+        endif()
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -L${CMAKE_CURRENT_SOURCE_DIR}/..")
+        target_link_libraries(testapp PUBLIC :libpico_tinker.dll.a)
+endif()
