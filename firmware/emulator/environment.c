@@ -1,25 +1,36 @@
 #include "environment.h"
+#include "publish.h"
+
+#ifdef __linux__
 
 #include <dirent.h>
-#include <dlfcn.h>
+
+#include <sys/mman.h>
+#include <unistd.h>
+
+#elifdef _WIN32
+#include "win_dirent.h"
+#include <windows.h>
+#endif
+
 #include <fcntl.h>
 #include <setjmp.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/mman.h>
-#include <unistd.h>
+#include <dlfcn.h>
 
 #define APPLICATIONS_DIR "./applications"
 
 static struct AppDefinition *ALL_APPS = NULL;
 static struct AppDefinition *APP_TO_LOAD = NULL;
 
+
 static int env_load_single_app(struct AppDefinition **last,
                                const char *filename) {
     printf("Loading application from %s\n", filename);
-    void *app = dlopen(filename, RTLD_NOW | RTLD_DEEPBIND);
+    void *app = dlopen(filename, RTLD_NOW | RTLD_LOCAL);
     if (app == NULL) {
         printf("Failed to dlopen()! %s\n", dlerror());
         return 2;
@@ -29,6 +40,7 @@ static int env_load_single_app(struct AppDefinition **last,
         printf("Not a valid format - APPLICATION is not defined!\n");
         return 1;
     }
+#ifdef __linux__
     size_t page_mask = ~(getpagesize() - 1);
     bool is_unfortunately_positioned =
         (((size_t)in_app_def) & page_mask) !=
@@ -36,6 +48,12 @@ static int env_load_single_app(struct AppDefinition **last,
     mprotect((void *)(((size_t)in_app_def) & page_mask),
              (1 + is_unfortunately_positioned) * getpagesize(),
              PROT_READ | PROT_WRITE);
+#elifdef _WIN32
+    DWORD x;
+    VirtualProtect((void *)in_app_def,
+                   sizeof(struct AppDefinition),
+                   PAGE_READWRITE, &x);
+#endif
     // Build linked list:
     if (*last)
         (*last)->next = in_app_def;
@@ -97,29 +115,29 @@ static void env_load_all_applications_list() {
     APP_TO_LOAD = ALL_APPS;
 }
 
-struct AppDefinition *env_get_installed_apps() {
+PUBLIC struct AppDefinition *env_get_installed_apps() {
     env_load_all_applications_list();
     return ALL_APPS;
 }
 
-struct AppDefinition *env_get_app_to_init_to() {
+PUBLIC struct AppDefinition *env_get_app_to_init_to() {
     env_load_all_applications_list();
     return APP_TO_LOAD;
 }
 
-void env_commit_userdata(struct AppDefinition *this_app, void *userdata) {}
+PUBLIC void env_commit_userdata(struct AppDefinition *this_app, void *userdata) {}
 
-void env_load_userdata(struct AppDefinition *this_app, void *userdata) {}
+PUBLIC void env_load_userdata(struct AppDefinition *this_app, void *userdata) {}
 
 extern jmp_buf before_application_loading;
-void env_load_application(struct AppDefinition *app) {
+PUBLIC void env_load_application(struct AppDefinition *app) {
     printf("Switching applications...\n");
     APP_TO_LOAD = app;
     // industrial-strength goto
     longjmp(before_application_loading, 1);
 }
 
-void env_reset() {
+PUBLIC void env_reset() {
     printf("Can't reset the emulator!!\n");
     exit(0);
 }
