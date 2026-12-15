@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.3)
+cmake_minimum_required(VERSION 4.2)
 
 # Select which applications to build
 set(APPS simple-dummy-app testapp)

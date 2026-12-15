@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.3)
+cmake_minimum_required(VERSION 4.2)
 
 # On Linux use system SDL by default
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")

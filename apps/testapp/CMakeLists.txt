@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.3)
+cmake_minimum_required(VERSION 4.2)
 
 if (NOT PICO_TINKER_AUTO_LINK)
         set(CMAKE_C_STANDARD 11)
