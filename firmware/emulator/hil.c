@@ -6,10 +6,17 @@
 #include <SDL3/SDL_timer.h>
 #include <sched.h>
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 
-PUBLIC void hil_init() { window_init(); }
+static bool has_inited = false;
+PUBLIC void hil_init() {
+    if(!has_inited) {
+        has_inited = true;
+        window_init();
+    }
+}
 
 PUBLIC uint8_t *hil_get_display_buffer() { return render_texture_get_buffer(); }
 
