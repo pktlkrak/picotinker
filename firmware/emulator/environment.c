@@ -2,13 +2,14 @@
 #include "publish.h"
 
 #ifdef __linux__
-
+#define DL_LOADING RTLD_DEEPBIND
 #include <dirent.h>
 
 #include <sys/mman.h>
 #include <unistd.h>
 
 #elifdef _WIN32
+#define DL_LOADING RTLD_LOCAL
 #include "win_dirent.h"
 #include <windows.h>
 #endif
@@ -30,7 +31,7 @@ static struct AppDefinition *APP_TO_LOAD = NULL;
 static int env_load_single_app(struct AppDefinition **last,
                                const char *filename) {
     printf("Loading application from %s\n", filename);
-    void *app = dlopen(filename, RTLD_NOW | RTLD_LOCAL);
+    void *app = dlopen(filename, RTLD_NOW | DL_LOADING);
     if (app == NULL) {
         printf("Failed to dlopen()! %s\n", dlerror());
         return 2;
