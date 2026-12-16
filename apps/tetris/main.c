@@ -1,9 +1,11 @@
-#include "tetris.h"
+#include "../../firmware/hil/environment.h"
 #include "tetris_data.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+
+PICOTINKER_APP("Tetris");
 
 static tetris_state_t state;
 
@@ -456,5 +458,19 @@ void tetris_draw(void) {
                        state.curr_pos.x + TETRIS_ARENA_X_OFFSET,
                        state.curr_pos.y + TETRIS_ARENA_Y_OFFSET,
                        state.curr_pos.r, TETRIS_COLORS[state.active_tetro]);
+    }
+}
+
+int main() {
+    hil_button_state_t btns;
+    hil_init();
+    hil_debug_init();
+
+    tetris_init();
+    while (1) {
+        btns = hil_get_button_state();
+        tetris_step(&btns);
+        tetris_draw();
+        hil_display();
     }
 }

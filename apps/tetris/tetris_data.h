@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../graphics/color.h"
-#include "hil.h"
+#include "../../firmware/graphics/color.h"
+#include "../../firmware/hil/hil.h"
 #include <stdbool.h>
 #include <stdint.h>
 
