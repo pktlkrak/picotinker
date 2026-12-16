@@ -412,11 +412,6 @@ void tetris_draw(void) {
     uint8_t *buffer = hil_get_display_buffer();
     memset(buffer, 0, SCREEN_SIZE_X * SCREEN_SIZE_Y * 3);
 
-    // border
-    draw_box_border(buffer, TETRIS_ARENA_X_OFFSET - 1,
-                    TETRIS_ARENA_Y_OFFSET - 1, TETRIS_ARENA_WIDTH + 2,
-                    TETRIS_ARENA_HEIGHT + 2, TETRIS_BORDER_COLOR);
-
     // hold area
     const uint8_t box_x = TETRIS_ARENA_X_OFFSET + TETRIS_ARENA_WIDTH + 2;
     const uint8_t box_y = TETRIS_ARENA_Y_OFFSET - 1;
@@ -459,6 +454,11 @@ void tetris_draw(void) {
                        state.curr_pos.y + TETRIS_ARENA_Y_OFFSET,
                        state.curr_pos.r, TETRIS_COLORS[state.active_tetro]);
     }
+
+    // border
+    draw_box_border(buffer, TETRIS_ARENA_X_OFFSET - 1,
+                    TETRIS_ARENA_Y_OFFSET - 1, TETRIS_ARENA_WIDTH + 2,
+                    TETRIS_ARENA_HEIGHT + 2, TETRIS_BORDER_COLOR);
 }
 
 int main() {
