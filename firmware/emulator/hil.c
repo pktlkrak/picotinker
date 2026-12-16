@@ -10,6 +10,10 @@
 #include <stddef.h>
 #include <stdio.h>
 
+#ifdef _WIN32
+#include <Windows.h>
+#endif
+
 static bool has_inited = false;
 PUBLIC void hil_init() {
     if(!has_inited) {
@@ -45,4 +49,10 @@ PUBLIC void hil_sleep(int millis) {}
 PUBLIC uint64_t hil_get_time_ms() { return SDL_GetTicks(); }
 PUBLIC uint64_t hil_get_time_us() { return SDL_GetTicks() * 1000; }
 
-PUBLIC void hil_tight_loop() { sched_yield(); }
+PUBLIC void hil_tight_loop() {
+#ifdef __linux__
+    sched_yield();
+#elifdef _WIN32
+    Sleep(0);
+#endif
+}
