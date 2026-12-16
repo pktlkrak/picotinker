@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.2)
 
 # Select which applications to build
-set(APPS simple-dummy-app testapp)
+set(APPS testapp)
 
 # Clear applications directory when reconfiguring
 file(REMOVE_RECURSE ${CMAKE_CURRENT_SOURCE_DIR}/applications)
