@@ -16,6 +16,7 @@
     hil_init;
     hil_get_display_buffer;
     hil_display;
+    hil_display_set_rotation;
     hil_get_button_state;
     hil_get_pot1_state;
     hil_get_pot2_state;
