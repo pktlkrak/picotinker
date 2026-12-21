@@ -51,6 +51,10 @@ void hil_display() {
     render_buffer_index = !render_buffer_index;
 }
 
+void hil_display_set_rotation(disp_rotation_t rot) {
+    display_set_rotation((uint8_t) rot);
+}
+
 hil_button_state_t hil_get_button_state() {
     return gpio_get_all() & ALL_BUTTONS_MASK;
 }

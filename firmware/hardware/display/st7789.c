@@ -14,13 +14,21 @@
 
 #define SEND_CMDS(...)                                                         \
     do {                                                                       \
+        display_wait_idle();                                                   \
         uint8_t temp[] = {__VA_ARGS__};                                        \
-        display_send_bytes(temp, sizeof(temp));                                \
+        display_mode_set_data_mode(DISPLAY_COMMAND_MODE);                      \
+        display_send_bytes(temp, 1);                                           \
+        if(sizeof(temp) > 1) {                                                 \
+            sleep_us(ST7789_DC_SLEEP_US);                                      \
+            display_mode_set_data_mode(DISPLAY_DATA_MODE);                     \
+            display_send_bytes(temp + 1, sizeof(temp) - 1);                    \
+        }                                                                      \
     } while (0);
 
 typedef uint8_t display_mode_t;
 
 static int disp_spi_dma_tx;
+static uint8_t disp_rowstart = 80, disp_xstart = 0, disp_ystart = 0;
 
 static inline void display_send_bytes(uint8_t *bytes, int length) {
     spi_write_blocking(SPI_DISPLAY, bytes, length);
@@ -28,6 +36,13 @@ static inline void display_send_bytes(uint8_t *bytes, int length) {
 
 static inline void display_mode_set_data_mode(display_mode_t mode) {
     gpio_put(PIN_DISPLAY_DC, mode);
+}
+
+static void display_wait_idle() {
+    if (dma_channel_is_busy(disp_spi_dma_tx)) {
+        dma_channel_wait_for_finish_blocking(disp_spi_dma_tx);
+        sleep_us(ST7789_DC_SLEEP_US);
+    }
 }
 
 void display_init() {
@@ -57,8 +72,9 @@ void display_init() {
     SEND_CMDS(ST7789_COLMOD, 0x66);
     sleep_ms(10);
     SEND_CMDS(ST7789_MADCTL, 0x08);
-    SEND_CMDS(ST7789_CASET, 0x00, 0, SCREEN_SIZE_X >> 8, SCREEN_SIZE_X & 0xFF);
-    SEND_CMDS(ST7789_RASET, 0x00, 0, SCREEN_SIZE_Y >> 8, SCREEN_SIZE_Y & 0xFF);
+    uint16_t xend = SCREEN_SIZE_X + disp_xstart, yend = SCREEN_SIZE_Y + disp_ystart;
+    SEND_CMDS(ST7789_CASET, 0x00, disp_xstart, xend >> 8, xend & 0xFF);
+    SEND_CMDS(ST7789_RASET, 0x00, disp_ystart, yend >> 8, yend & 0xFF);
     SEND_CMDS(ST7789_INVON);
     sleep_ms(10);
     SEND_CMDS(ST7789_NORON);
@@ -68,15 +84,12 @@ void display_init() {
 }
 
 void display_send_framebuffer_dma(uint8_t *data, int length) {
-    if (dma_channel_is_busy(disp_spi_dma_tx)) {
-        dma_channel_wait_for_finish_blocking(disp_spi_dma_tx);
-        sleep_us(ST7789_DC_SLEEP_US);
-    }
-
+    display_wait_idle();
     display_mode_set_data_mode(DISPLAY_COMMAND_MODE);
     sleep_us(ST7789_DC_SLEEP_US);
-    SEND_CMDS(ST7789_CASET, 0x00, 0, SCREEN_SIZE_X >> 8, SCREEN_SIZE_X & 0xFF);
-    SEND_CMDS(ST7789_RASET, 0x00, 0, SCREEN_SIZE_Y >> 8, SCREEN_SIZE_Y & 0xFF);
+    uint16_t xend = SCREEN_SIZE_X + disp_xstart - 1, yend = SCREEN_SIZE_Y + disp_ystart - 1;
+    SEND_CMDS(ST7789_CASET, 0x00, disp_xstart, xend >> 8, xend & 0xFF);
+    SEND_CMDS(ST7789_RASET, 0x00, disp_ystart, yend >> 8, yend & 0xFF);
     SEND_CMDS(ST7789_RAMWR);
     sleep_us(ST7789_DC_SLEEP_US);
 
@@ -90,4 +103,32 @@ void display_send_framebuffer_dma(uint8_t *data, int length) {
     channel_config_set_write_increment(&c, false);
     dma_channel_configure(disp_spi_dma_tx, &c, &spi_get_hw(SPI_DISPLAY)->dr,
                           data, length, true);
+}
+
+void display_set_rotation(uint8_t rotation) {
+    uint8_t conf = 0;
+
+    switch(rotation) {
+        case 0:
+            conf = ST7789_MADCTL_MY | ST7789_MADCTL_MV;
+            disp_xstart = disp_rowstart;
+            disp_ystart = 0;
+            break;
+        case 1:
+            conf = ST7789_MADCTL_MV | ST7789_MADCTL_MX;
+            disp_ystart = 0;
+            disp_xstart = 0;
+            break;
+        case 2:
+            conf = ST7789_MADCTL_MY | ST7789_MADCTL_MX;
+            disp_ystart = disp_rowstart;
+            disp_xstart = 0;
+            break;
+        case 3:
+            disp_xstart = disp_ystart = 0;
+            // Default.
+            break;
+    }
+
+    SEND_CMDS(ST7789_MADCTL, conf);
 }

@@ -15,8 +15,14 @@
 #define HIL_BUTTON_START (1u << 15)
 #define HIL_BUTTON_SELECT (1u << 16)
 
+#define HIL_ROTATION_BUTTONS_DOWN 0
+#define HIL_ROTATION_POTS_DOWN 1
+#define HIL_ROTATION_STARTSET_DOWN 2
+#define HIL_ROTATION_STARTSET_UP 3
+
 typedef uint32_t hil_button_state_t;
 typedef uint8_t potentiometer_state_t;
+typedef uint8_t disp_rotation_t;
 
 void hil_init();
 
@@ -24,6 +30,7 @@ void hil_init();
 
 uint8_t *hil_get_display_buffer();
 void hil_display();
+void hil_display_set_rotation(disp_rotation_t rot);
 
 // ************************ INPUTS ************************
 

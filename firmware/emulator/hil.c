@@ -24,6 +24,13 @@ PUBLIC void hil_init() {
 
 PUBLIC uint8_t *hil_get_display_buffer() { return render_texture_get_buffer(); }
 
+PUBLIC void hil_display_set_rotation(disp_rotation_t rot) {
+    /*
+    Probably shouldn't even be handled, since we want the user
+    to see the emulator correctly
+    */
+}
+
 PUBLIC void hil_debug_init() {}
 PUBLIC void hil_debug_printf(const char *format, ...) {
     va_list vl;

@@ -465,6 +465,7 @@ int main() {
     hil_button_state_t btns;
     hil_init();
     hil_debug_init();
+    hil_display_set_rotation(HIL_ROTATION_BUTTONS_DOWN);
 
     tetris_init();
     while (1) {
