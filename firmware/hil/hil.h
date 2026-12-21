@@ -4,18 +4,18 @@
 #define SCREEN_SIZE_X 240
 #define SCREEN_SIZE_Y 240
 
-#define HIL_BUTTON_UP (1u << 0)
-#define HIL_BUTTON_DOWN (1u << 1)
-#define HIL_BUTTON_LEFT (1u << 2)
-#define HIL_BUTTON_RIGHT (1u << 3)
-#define HIL_BUTTON_DPAD_UP (1u << 4)
-#define HIL_BUTTON_DPAD_DOWN (1u << 5)
-#define HIL_BUTTON_DPAD_LEFT (1u << 6)
-#define HIL_BUTTON_DPAD_RIGHT (1u << 7)
-#define HIL_BUTTON_START (1u << 8)
-#define HIL_BUTTON_SELECT (1u << 9)
+#define HIL_BUTTON_UP (1u << 24)
+#define HIL_BUTTON_DOWN (1u << 22)
+#define HIL_BUTTON_LEFT (1u << 23)
+#define HIL_BUTTON_RIGHT (1u << 25)
+#define HIL_BUTTON_DPAD_UP (1u << 18)
+#define HIL_BUTTON_DPAD_DOWN (1u << 21)
+#define HIL_BUTTON_DPAD_LEFT (1u << 19)
+#define HIL_BUTTON_DPAD_RIGHT (1u << 20)
+#define HIL_BUTTON_START (1u << 15)
+#define HIL_BUTTON_SELECT (1u << 16)
 
-typedef uint16_t hil_button_state_t;
+typedef uint32_t hil_button_state_t;
 typedef uint8_t potentiometer_state_t;
 
 void hil_init();
