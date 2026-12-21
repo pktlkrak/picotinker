@@ -45,13 +45,14 @@ add_executable(tetris
         )
 
 if (NOT PICO_TINKER_EMULATOR_BUILD)
-        target_link_options(tetris PRIVATE -T ${CMAKE_CURRENT_SOURCE_DIR}/../app_link.ld -mno-pic-data-is-text-relative -mno-single-pic-base -static-pie -fpie -pie)
-        # target_link_libraries(tetris PRIVATE hardware_gpio)
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -T ${CMAKE_CURRENT_SOURCE_DIR}/../app_link.ld -Wl,--dynamic-list ${CMAKE_CURRENT_SOURCE_DIR}/../system-functions -Wl,--wrap=malloc -Wl,--wrap=free -Wl,--wrap=_malloc_r -Wl,--wrap=_free_r")
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -mno-pic-data-is-text-relative -mno-single-pic-base -Wl,--unresolved-symbols=ignore-in-object-files -Wl,--dynamic-linker") # -Wl,-r
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} --static-pie -fPIC -fpie -pie")
+else()
+        target_link_options(tetris PRIVATE -shared -fPIC)
+
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
 endif()
-
-target_link_options(tetris PRIVATE -shared -fPIC)
-
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
 
 if(WIN32)
         if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../libpico_tinker.dll.a")

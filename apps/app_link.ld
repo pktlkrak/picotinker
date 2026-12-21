@@ -2,7 +2,7 @@ PHDRS
 {
     text PT_LOAD;
     data PT_LOAD;
-    hornyjail PT_NULL;
+    none PT_NULL;
     dynamic PT_DYNAMIC;
 }
 
@@ -24,5 +24,5 @@ SECTIONS
   .bss : { *(.bss) } :data
 
   . = 0xF0000000;
-  .dynstr : { *(.dynstr) } :hornyjail # Discard
+  .dynstr : { *(.dynstr) } :none # Discard
 }

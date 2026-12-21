@@ -11,5 +11,6 @@ target_link_libraries(pico_tinker_hardware PUBLIC
         pico_tinker_hil
         hardware_spi
         hardware_flash
+        hardware_adc
         hardware_dma
         )
