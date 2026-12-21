@@ -6,12 +6,12 @@
 
 #define HIL_BUTTON_UP (1u << 24)
 #define HIL_BUTTON_DOWN (1u << 22)
-#define HIL_BUTTON_LEFT (1u << 23)
-#define HIL_BUTTON_RIGHT (1u << 25)
+#define HIL_BUTTON_LEFT (1u << 25)
+#define HIL_BUTTON_RIGHT (1u << 23)
 #define HIL_BUTTON_DPAD_UP (1u << 18)
 #define HIL_BUTTON_DPAD_DOWN (1u << 21)
-#define HIL_BUTTON_DPAD_LEFT (1u << 19)
-#define HIL_BUTTON_DPAD_RIGHT (1u << 20)
+#define HIL_BUTTON_DPAD_LEFT (1u << 20)
+#define HIL_BUTTON_DPAD_RIGHT (1u << 19)
 #define HIL_BUTTON_START (1u << 15)
 #define HIL_BUTTON_SELECT (1u << 16)
 
