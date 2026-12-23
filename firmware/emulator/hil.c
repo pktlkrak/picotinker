@@ -16,7 +16,7 @@
 
 static bool has_inited = false;
 PUBLIC void hil_init() {
-    if(!has_inited) {
+    if (!has_inited) {
         has_inited = true;
         window_init();
     }
@@ -47,6 +47,13 @@ PUBLIC void hil_display() {
 
 PUBLIC hil_button_state_t hil_get_button_state() {
     return window_get_current_button_state();
+}
+
+bool hil_measure_air_pressure_temperature(int32_t *pressure,
+                                          float *temperature) {
+    *pressure = -1;
+    *temperature = -1.0f;
+    return false;
 }
 
 PUBLIC void hil_wait() {}

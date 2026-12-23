@@ -1,4 +1,5 @@
 #pragma once
+#include <stdbool.h>
 #include <stdint.h>
 
 #define SCREEN_SIZE_X 240
@@ -38,6 +39,11 @@ hil_button_state_t hil_get_button_state();
 potentiometer_state_t hil_get_pot1_state();
 potentiometer_state_t hil_get_pot2_state();
 potentiometer_state_t hil_get_pot3_state();
+
+// ********************** SENSORS ***********************
+
+bool hil_measure_air_pressure_temperature(int32_t *pressure,
+                                          float *temperature);
 
 // ******************** DELAY FUNCTIONS *******************
 
