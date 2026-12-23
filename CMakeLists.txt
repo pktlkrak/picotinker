@@ -9,7 +9,7 @@ if(NOT GIT_SUBMODULE_RESULT EQUAL "0")
 endif()
 
 # Select which applications to build
-set(APPS tetris testapp)
+set(APPS tetris testapp sensors)
 
 # Clear applications directory when reconfiguring
 file(REMOVE_RECURSE ${CMAKE_CURRENT_SOURCE_DIR}/applications)
