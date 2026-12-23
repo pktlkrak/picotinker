@@ -21,6 +21,7 @@
     hil_get_pot1_state;
     hil_get_pot2_state;
     hil_get_pot3_state;
+    hil_measure_air_pressure_temperature;
     hil_wait;
     hil_sleep;
     hil_get_time_ms;
