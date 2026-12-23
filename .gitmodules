@@ -1,0 +1,3 @@
+[submodule "firmware/hardware/bmp180/bmp180"]
+	path = firmware/hardware/bmp180/bmp180
+	url = https://github.com/libdriver/bmp180.git
