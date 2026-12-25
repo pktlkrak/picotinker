@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.2)
 
 # Select which applications to build
-set(APPS tetris testapp sensors)
+set(APPS snake)
 
 find_package(Git QUIET)
 execute_process(COMMAND ${GIT_EXECUTABLE} submodule update --init --recursive

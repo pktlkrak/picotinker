@@ -7,8 +7,8 @@
 
 void adafruit_gfx_drawFastVLine(int16_t x, int16_t y, int16_t h, color_t color);
 void adafruit_gfx_drawFastHLine(int16_t x, int16_t y, int16_t w, color_t color);
-void adafruit_gfx_fillRect(int16_t x, int16_t y, int16_t w, int16_t h,
-                           color_t color);
+void adafruit_gfx_drawFillRect(int16_t x, int16_t y, int16_t w, int16_t h,
+                               color_t color);
 void adafruit_gfx_fillScreen(color_t color);
 void adafruit_gfx_drawLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
                            color_t color);
