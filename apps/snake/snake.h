@@ -20,6 +20,8 @@ typedef struct {
     direction_t snake_directions[2];
     size_t snake_direction_index;
     hil_button_state_t last_button_state;
+    bool game_over;
+    int score;
 } snake_game_t;
 
 void snake_init(snake_game_t *snake);
