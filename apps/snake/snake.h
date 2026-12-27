@@ -15,6 +15,8 @@ typedef struct {
     uint64_t last_update_time;
     uint8_t head_pos_x;
     uint8_t head_pos_y;
+    uint8_t apple_pos_x;
+    uint8_t apple_pos_y;
     direction_t segments[TILE_COUNT_X * TILE_COUNT_Y + 1];
     direction_t snake_last_direction;
     direction_t snake_directions[2];
@@ -22,6 +24,7 @@ typedef struct {
     hil_button_state_t last_button_state;
     bool game_over;
     int score;
+    uint8_t colision_map[TILE_COUNT_X * TILE_COUNT_Y];
 } snake_game_t;
 
 void snake_init(snake_game_t *snake);

@@ -1,5 +1,6 @@
 #include "snake.h"
 
+#include "apple_bitmap.h"
 #include "graphics/color.h"
 #include "graphics/graphics.h"
 #include "hil.h"
@@ -10,24 +11,11 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define GAME_OVER_WAIT_TIME 1000
 #define FRAME_TIME 200
-
-void snake_init(snake_game_t *game) {
-    game->last_update_time = hil_get_time_ms();
-    game->head_pos_x = TILE_COUNT_X / 2;
-    game->head_pos_y = TILE_COUNT_Y / 2;
-    memset(game->segments, SEGMENT_EMPTY, sizeof(game->segments));
-    game->segments[0] = DIRECTION_LEFT;
-    game->segments[1] = DIRECTION_LEFT;
-    game->snake_last_direction = DIRECTION_RIGHT;
-    game->snake_direction_index = 0;
-    game->last_button_state = hil_get_button_state();
-    game->game_over = false;
-    game->score = 0;
-}
 
 static void move_position_by_direction(int8_t *pos_x, int8_t *pos_y,
                                        direction_t direction) {
@@ -55,6 +43,83 @@ static void move_position_by_direction(int8_t *pos_x, int8_t *pos_y,
     }
 }
 
+static void update_colision_map(uint8_t *colision_map, uint8_t x, uint8_t y,
+                                bool state) {
+    size_t pos = y * TILE_COUNT_Y + x;
+    uint8_t *cell = colision_map + (pos >> 3);
+    size_t bit = pos & 0b111;
+    if (state) {
+        *cell |= (1 << bit);
+    } else {
+        *cell &= ~(1 << bit);
+    }
+}
+
+static bool colision_map_get(uint8_t *colision_map, uint8_t x, uint8_t y) {
+    size_t pos = y * TILE_COUNT_Y + x;
+    uint8_t *cell = colision_map + (pos >> 3);
+    size_t bit = pos & 0b111;
+    return (*cell & (1 << bit)) ? true : false;
+}
+
+static void add_snake_to_colision_map(snake_game_t *game, bool state,
+                                      bool skip_last_segment) {
+    int8_t pos_x = game->head_pos_x, pos_y = game->head_pos_y;
+    update_colision_map(game->colision_map, (uint8_t)pos_x, (uint8_t)pos_y,
+                        state);
+    size_t segment_index = 0;
+    while (game->segments[segment_index + (int)skip_last_segment] !=
+           SEGMENT_EMPTY) {
+        direction_t direction = game->segments[segment_index];
+        move_position_by_direction(&pos_x, &pos_y, direction);
+
+        update_colision_map(game->colision_map, (uint8_t)pos_x, (uint8_t)pos_y,
+                            state);
+
+        segment_index++;
+    }
+}
+
+static void generate_apple(snake_game_t *game) {
+    add_snake_to_colision_map(game, true, false);
+
+    uint8_t apple_pos_x, apple_pos_y;
+    bool snake_collision = false;
+    // I know this is a really dumb way to do this, but implementing some prefix
+    // sum binary search seems like an overkill. In the worst case it will
+    // spin... FOREVER
+    do {
+        snake_collision = false;
+
+        apple_pos_x = rand() % TILE_COUNT_X;
+        apple_pos_y = rand() % TILE_COUNT_Y;
+
+        snake_collision =
+            colision_map_get(game->colision_map, apple_pos_x, apple_pos_y);
+    } while (snake_collision);
+    game->apple_pos_x = apple_pos_x;
+    game->apple_pos_y = apple_pos_y;
+
+    // Clear the map (faster than memsetting the whole array to 0)
+    add_snake_to_colision_map(game, false, false);
+}
+
+void snake_init(snake_game_t *game) {
+    game->last_update_time = hil_get_time_ms();
+    size_t segment_index = 0;
+    game->segments[0] = DIRECTION_LEFT;
+    game->segments[1] = DIRECTION_LEFT;
+    game->segments[2] = SEGMENT_EMPTY;
+    game->snake_last_direction = DIRECTION_RIGHT;
+    game->snake_direction_index = 0;
+    game->head_pos_x = TILE_COUNT_X / 2;
+    game->head_pos_y = TILE_COUNT_Y / 2;
+    generate_apple(game);
+    game->last_button_state = hil_get_button_state();
+    game->game_over = false;
+    game->score = 0;
+}
+
 static void draw_segment(direction_t direction, direction_t next_direction,
                          uint8_t screen_pos_x, uint8_t screen_pos_y) {
     switch (direction) {
@@ -70,9 +135,8 @@ static void draw_segment(direction_t direction, direction_t next_direction,
                                          false);
             break;
         case DIRECTION_RIGHT:
-            graphics_draw_bitmap_flipped(screen_pos_x, screen_pos_y,
-                                         snake_corner_bitmap, 12, 12, false,
-                                         false);
+            graphics_draw_bitmap(screen_pos_x, screen_pos_y,
+                                 snake_corner_bitmap, 12, 12);
             break;
         default:
             graphics_draw_bitmap_flipped(screen_pos_x, screen_pos_y,
@@ -113,9 +177,8 @@ static void draw_segment(direction_t direction, direction_t next_direction,
                                          true);
             break;
         case DIRECTION_DOWN:
-            graphics_draw_bitmap_flipped(screen_pos_x, screen_pos_y,
-                                         snake_corner_bitmap, 12, 12, false,
-                                         false);
+            graphics_draw_bitmap(screen_pos_x, screen_pos_y,
+                                 snake_corner_bitmap, 12, 12);
             break;
         default:
             graphics_draw_bitmap_flipped(screen_pos_x, screen_pos_y,
@@ -168,10 +231,8 @@ static void draw_game_over_text() {
     adafruit_gfx_print("GAME OVER");
 }
 
-void snake_render(snake_game_t *game) {
-    int8_t pos_x = game->head_pos_x, pos_y = game->head_pos_y;
-
-    switch (game->segments[0]) {
+static void draw_head(int8_t pos_x, int8_t pos_y, direction_t first_segment) {
+    switch (first_segment) {
     case DIRECTION_UP:
         graphics_draw_bitmap(pos_x * TILE_SIZE, pos_y * TILE_SIZE,
                              snake_head_rotated_bitmap, 12, 12);
@@ -190,10 +251,17 @@ void snake_render(snake_game_t *game) {
                                      snake_head_bitmap, 12, 12, true, false);
         break;
     }
+}
+
+void snake_render(snake_game_t *game) {
+    graphics_draw_bitmap(game->apple_pos_x * TILE_SIZE,
+                         game->apple_pos_y * TILE_SIZE, apple_bitmap, 12, 12);
+
+    int8_t pos_x = game->head_pos_x, pos_y = game->head_pos_y;
+    draw_head(pos_x, pos_y, game->segments[0]);
 
     size_t segment_index = 0;
-    while (segment_index < sizeof(game->segments) / sizeof(direction_t) - 1 &&
-           game->segments[segment_index] != SEGMENT_EMPTY) {
+    while (game->segments[segment_index] != SEGMENT_EMPTY) {
         direction_t direction = game->segments[segment_index];
         move_position_by_direction(&pos_x, &pos_y, direction);
         direction_t next_direction = game->segments[segment_index + 1];
@@ -215,8 +283,7 @@ void snake_render(snake_game_t *game) {
 
 static size_t get_snake_length(snake_game_t *game) {
     size_t segment_index = 0;
-    while (segment_index < sizeof(game->segments) / sizeof(direction_t) - 1 &&
-           game->segments[segment_index] != SEGMENT_EMPTY) {
+    while (game->segments[segment_index] != SEGMENT_EMPTY) {
         segment_index++;
     }
     return segment_index;
@@ -236,29 +303,35 @@ static void move_snake(snake_game_t *game) {
         game->snake_direction_index--;
     }
 
+    add_snake_to_colision_map(game, true, true);
+    size_t snake_length = get_snake_length(game);
+    direction_t last_segment = game->segments[snake_length - 1];
+
     int8_t head_pos_x = game->head_pos_x;
     int8_t head_pos_y = game->head_pos_y;
     move_position_by_direction(&head_pos_x, &head_pos_y,
                                game->snake_last_direction);
 
-    size_t snake_length = get_snake_length(game);
-
-    int8_t pos_x = game->head_pos_x, pos_y = game->head_pos_y;
-    for (size_t segment_index = 0; segment_index < snake_length;
-         segment_index++) {
-        direction_t direction = game->segments[segment_index];
-        move_position_by_direction(&pos_x, &pos_y, direction);
-
-        if (head_pos_x == pos_x && head_pos_y == pos_y) {
-            game->game_over = true;
-            return;
-        }
+    if (colision_map_get(game->colision_map, head_pos_x, head_pos_y)) {
+        game->game_over = true;
+        add_snake_to_colision_map(game, false, true);
+        return;
     }
+
+    add_snake_to_colision_map(game, false, true);
 
     move_snake_body(snake_length, game->segments);
 
     game->head_pos_x = (uint8_t)head_pos_x;
     game->head_pos_y = (uint8_t)head_pos_y;
+
+    if (snake_length < TILE_COUNT_X * TILE_COUNT_Y - 1 &&
+        head_pos_x == game->apple_pos_x && head_pos_y == game->apple_pos_y) {
+        game->score++;
+        game->segments[snake_length] = last_segment;
+        game->segments[snake_length + 1] = SEGMENT_EMPTY;
+        generate_apple(game);
+    }
 
     direction_t *first_segment = &game->segments[0];
     switch (game->snake_last_direction) {
